@@ -25,7 +25,7 @@ RenderSettings:
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1.43
   m_AmbientMode: 0
-  m_SubtractiveShadowColor: {r: 1, g: 1, b: 1, a: 1}
+  m_SubtractiveShadowColor: {r: 0, g: 0, b: 0, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 830253cf2d37cb545a535379c8fc32ef, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000000, guid: 2573c5425497de744a2bd2b014269998, type: 2}
+  m_LightingDataAsset: {fileID: 112000000, guid: 2e2fca8d4f47c6e4e8e3a084325e6be2, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: 31bac68e75fcd0f4daa6abc1b7f7e100, type: 2}
 --- !u!196 &4
 NavMeshSettings:
@@ -5117,7 +5117,7 @@ GameObject:
   - component: {fileID: 1064227061}
   - component: {fileID: 1064227062}
   m_Layer: 0
-  m_Name: "\u0446\u0446\u0443"
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5263,6 +5263,7 @@ MonoBehaviour:
   runSpeed: 1.91
   stoppingForce: 3.26
   jumpForce: 2.11
+  health: 0
   isGrounded: 0
 --- !u!1 &1073178675
 GameObject:
@@ -6418,7 +6419,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a83d2f7ae04ab6f4f99b0d85377be998, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.ProbeVolumePerSceneData
-  serializedBakingSet: {fileID: 11400000, guid: 802e773a04797ae449aa15c0860ff28b, type: 2}
+  serializedBakingSet: {fileID: 11400000, guid: 576d7562783bfce459ac1042cfd92751, type: 2}
   sceneGUID: a8709c2937ff4c2478047fb1f5eb1722
   obsoleteAsset: {fileID: 0}
   obsoleteCellSharedDataAsset: {fileID: 0}

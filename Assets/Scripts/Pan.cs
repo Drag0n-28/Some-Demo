@@ -2,6 +2,7 @@ using System;
 using System.Xml;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class Pan : MonoBehaviour
 {
@@ -19,7 +20,7 @@ public class Pan : MonoBehaviour
     private Animator anim;
     private bool isAttacking;
     private bool isCharged;
-    public float power;
+    public float charge;
     private InputAction primary;
     private InputAction secondary;
     [SerializeField] float attackDistance;
@@ -29,50 +30,64 @@ public class Pan : MonoBehaviour
         anim = GetComponent<Animator>();
         primary = InputManager.inputs["Attack"];
         secondary = InputManager.inputs["SecondaryAttack"];
-        secondary.canceled +=(ctx)=> { if (power > 4) { ChargedAttack(ctx); } else { anim.SetTrigger("CancelCharge"); } };
+        secondary.canceled += Secondary_canceled;
+        secondary.performed += Secondary_performed;
         primary.performed += Attack;
         controller = GetComponentInParent<PlayerController>();
         playerRb = controller.GetComponent<Rigidbody>();
         bonkSource = GetComponentInChildren<AudioSource>();
         
-        secondary.performed += (ctx) => { anim.SetTrigger(ChargeHash); };
+    }
+
+    void Secondary_canceled(InputAction.CallbackContext ctx)
+    {
+        if (charge > 4) { ChargedAttack(ctx); } else { anim.SetTrigger("CancelCharge"); charge = 0; }
+    }
+
+    void Secondary_performed(InputAction.CallbackContext ctx)
+    {
+        anim.SetTrigger(ChargeHash);
+
     }
 
     private void Update()
     {
         if (secondary.IsPressed())
         {
-            power = Mathf.Clamp(power += Time.deltaTime, 0, 20);
+            charge = Mathf.Clamp(charge += Time.deltaTime, 0, 20);
         }
-
-        
     }
 
     void DealDamage()
     {
         if (isAttacking)
         {
-
             anim.SetTrigger(BonkHash);
             if (isCharged)
             {
                 Collider[] colliders = new Collider[10];
-                Physics.OverlapSphereNonAlloc(hit.point, 4, colliders);
+                Physics.OverlapSphereNonAlloc(hit.point, charge, colliders);
                 foreach (Collider collider in colliders)
                 {
                     if(collider != null)
                     {
                         if (collider.TryGetComponent(out Enemy _enemy))
                         {
+                            _enemy.OnDamage(baseDamage * charge);
                             _enemy.Stun();
                         }
                         if (collider.TryGetComponent(out Rigidbody _rb))
                         {
-                            _rb.AddExplosionForce(baseForce * power * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), hit.point, power, 0.1f, ForceMode.VelocityChange);
+                            _rb.AddExplosionForce(baseForce * charge * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), hit.point, charge, 0.1f, ForceMode.VelocityChange);
+                            _rb.angularVelocity = Vector3.zero;
                         }
                     }
                 }
-                playerRb.AddExplosionForce(baseForce * power * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), hit.point, power, 0.1f, ForceMode.VelocityChange);
+                if(charge > 8)
+                {
+                    controller.Stun(4);
+                }
+                playerRb.AddExplosionForce(baseForce * charge * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), hit.point, charge, 0.1f, ForceMode.VelocityChange);
                 bonkSource.clip = superBonk;
             }
             else
@@ -82,7 +97,7 @@ public class Pan : MonoBehaviour
             bonkSource.pitch = UnityEngine.Random.Range(0.7f, 1.3f);
             if(hit.collider.TryGetComponent(out Enemy enemy))
             {
-                enemy.OnDamage(baseDamage * power);
+                enemy.OnDamage(baseDamage);
                 
                 enemy.GetComponent<Rigidbody>().AddForce(-hit.normal * baseForce * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), ForceMode.VelocityChange);
             }
@@ -102,14 +117,14 @@ public class Pan : MonoBehaviour
             hit = hitInfo;
             anim.SetTrigger(BonkHash);
         }
-        else if(power > 4)
+        else if(charge > 4)
         {
             anim.SetTrigger(MissHash);
         }
             DealDamage();
         Debug.DrawRay(ray.origin, ray.direction, Color.red, 2);
 
-        power = 1;
+        charge = 0;
     }
     void Attack (InputAction.CallbackContext ctx)
     {
@@ -118,20 +133,21 @@ public class Pan : MonoBehaviour
         {
             isAttacking = true;
             hit = hitInfo;
+            DealDamage();
         }
         else
         {
             anim.SetTrigger(MissHash);
         }
 
-        DealDamage();
         Debug.DrawRay(ray.origin, ray.direction, Color.red, 2);
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnDestroy()
     {
-        
+        secondary.canceled -= Secondary_canceled;
+        secondary.performed -= Secondary_performed;
+        primary.performed -= Attack;
     }
-
 
 }

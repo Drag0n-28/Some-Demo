@@ -12,4 +12,9 @@ public class Hint : MonoBehaviour
     {
         Destroy(gameObject);
     }
+
+    private void OnDestroy()
+    {
+        InputManager.inputs["DeleteHint"].performed -= Hint_performed;
+    }
 }
