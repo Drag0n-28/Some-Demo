@@ -7,9 +7,8 @@ public class HUD : MonoBehaviour
     private PlayerController controller;
     private Pan pan;
     [SerializeField] float interpolationSpeed;
-    [SerializeField] float chargeSizeInfluence;
-    Rect chargeRect;
-    Vector2 beatScale;
+    RectTransform chargeRectTransform;
+    [SerializeField] Vector2 chargeBeatScale;
     [SerializeField] Image health;
     [SerializeField] Image charge;
     [SerializeField] Color color1;
@@ -20,15 +19,15 @@ public class HUD : MonoBehaviour
     {
         controller = FindAnyObjectByType<PlayerController>();
         pan = FindAnyObjectByType<Pan>();
-        chargeRect = (charge.transform.parent as RectTransform).rect;
-        beatScale = chargeRect.size * chargeSizeInfluence;
+        chargeRectTransform = charge.transform.parent as RectTransform;
     }
 
     private void Update()
     {
-        if(pan.charge == 4 || pan.charge == 8 || pan.charge == 12)
+        print(pan.charge % 4);
+        if(pan.charge % 4 <= 0.1f  && pan.charge != 0)
         {
-            chargeRect.Set(chargeRect.position.x, chargeRect.position.y, beatScale.x, beatScale.y);
+            chargeRectTransform.localScale = chargeBeatScale;
         }
         if(pan.charge <= 0)
         {
@@ -49,5 +48,6 @@ public class HUD : MonoBehaviour
 
         charge.fillAmount = Mathf.Lerp(charge.fillAmount, pan.charge / 4, interpolationSpeed * Time.deltaTime);
         health.fillAmount = Mathf.Lerp(health.fillAmount, controller.health / 100, interpolationSpeed * Time.deltaTime);
+        chargeRectTransform.localScale = Vector3.Lerp(chargeRectTransform.localScale, new Vector2(1, 1), interpolationSpeed * Time.deltaTime);
     }
 }

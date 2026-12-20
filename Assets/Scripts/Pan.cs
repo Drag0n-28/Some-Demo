@@ -36,14 +36,17 @@ public class Pan : MonoBehaviour
         controller = GetComponentInParent<PlayerController>();
         playerRb = controller.GetComponent<Rigidbody>();
         bonkSource = GetComponentInChildren<AudioSource>();
-        
+
     }
 
     void Secondary_canceled(InputAction.CallbackContext ctx)
     {
-        if (charge > 4) { ChargedAttack(ctx); } else { anim.SetTrigger("CancelCharge"); charge = 0; }
+        if (charge > 4) { ChargedAttack(); } else { anim.SetTrigger(CancelChargeHash); charge = 0; Invoke(nameof(ResetCharge), 1f); }
     }
-
+    void ResetCharge()
+    {
+        anim.ResetTrigger(CancelChargeHash);
+    }
     void Secondary_performed(InputAction.CallbackContext ctx)
     {
         anim.SetTrigger(ChargeHash);
@@ -54,7 +57,7 @@ public class Pan : MonoBehaviour
     {
         if (secondary.IsPressed())
         {
-            charge = Mathf.Clamp(charge += Time.deltaTime, 0, 20);
+            charge = Mathf.Clamp(charge += Time.deltaTime, 0, 12);
         }
     }
 
@@ -99,7 +102,7 @@ public class Pan : MonoBehaviour
             {
                 enemy.OnDamage(baseDamage);
                 
-                enemy.GetComponent<Rigidbody>().AddForce(-hit.normal * baseForce * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10), ForceMode.VelocityChange);
+                enemy.GetComponent<Rigidbody>().AddForce(baseForce * Mathf.Clamp(playerRb.linearVelocity.magnitude / 10, 1, 10) * -hit.normal, ForceMode.VelocityChange);
             }
 
             bonkSource.Play();
@@ -107,7 +110,7 @@ public class Pan : MonoBehaviour
             isCharged = false;
         }
     }
-    void ChargedAttack(InputAction.CallbackContext ctx)
+    void ChargedAttack()
     {
         Ray ray = Camera.main.ScreenPointToRay(new Vector3(Screen.currentResolution.width/2, Screen.currentResolution.height/2));
         if (Physics.Raycast(ray, out RaycastHit hitInfo, attackDistance))

@@ -102,17 +102,17 @@ public class Enemy : MonoBehaviour
     {
         if(health > 0 && !isStunned)
         {
-            if (attackCD > 1)
+            if (attackCD <= 0)
             {
                 if (collision.collider.TryGetComponent(out PlayerController prey))
                 {
                     prey.OnDamage(Random.Range(5, 7), transform.position);
-                    attackCD = 0;
+                    attackCD = 1;
                 }
             }
             else
             {
-                attackCD += Time.deltaTime;
+                attackCD -= Time.deltaTime;
             }
         }
     }
